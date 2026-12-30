@@ -4,7 +4,7 @@ Corrida infinita em 3D: o correio expresso entre o sol de Ipanema e a noite de M
 
 Grátis, sem anúncios, sem conta e sem internet. Em português e inglês.
 
-**[Baixar o APK](https://github.com/VeigaPunk/rota-nove/releases/latest)** (Android 8 ou mais novo). Abra o arquivo no celular e permita instalar desta fonte.
+**[Instalar com um toque](https://github.com/VeigaPunk/rota-nove/raw/downloads/rota-nove.apk)** (Android 8 ou mais novo). Toque no link pelo celular, abra o arquivo baixado e permita instalar desta fonte. Todas as versões ficam em [Releases](https://github.com/VeigaPunk/rota-nove/releases/latest).
 
 *A 3D endless runner: the express mail between the Ipanema sun and the Manhattan night. Swipe to switch lanes, jump and roll, climb the trains, collect coins, finish missions and unlock messengers. Free, with no ads, no account and no network. In Portuguese and English. Download the APK from the link above (Android 8 or newer).*
 
