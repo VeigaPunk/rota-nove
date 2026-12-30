@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#081222" />
+<title>Rota Nove — Rio · Nova York</title>
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three-0.160.0/three.module.js",
+    "three/addons/utils/BufferGeometryUtils.js": "./vendor/three-0.160.0/examples/jsm/utils/BufferGeometryUtils.js"
+  }
+}
+</script>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <symbol id="i-coin" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="10" fill="currentColor"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#7b3f00" stroke-width="1.3" opacity=".65"/>
+    <path d="M13.4 5.8 9.2 12.4h2.9l-1.5 5.8 4.3-7.1h-2.9z" fill="#7b3f00"/>
+  </symbol>
+  <symbol id="i-route" viewBox="0 0 24 24">
+    <path d="M5 18c0-5 14-3 14-11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="5" cy="18" r="3" fill="currentColor"/><path d="m19 3 3 4-4 1z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5 20 12 7 19.5z" fill="currentColor"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path d="M8 7V5.5A4 4 0 0 1 16 5.5V7" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="4" y="7" width="16" height="14" rx="3" fill="currentColor"/><path d="M9 12h6" stroke="#081222" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4v8a7 7 0 0 0 14 0V4h-4v8a3 3 0 0 1-6 0V4z" fill="currentColor"/><path d="M5 4h4v4H5zm10 0h4v4h-4z" fill="#fff3dc"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5 20 6v6c0 5-3.4 8.1-8 9.5C7.4 20.1 4 17 4 12V6z" fill="currentColor"/><path d="m8 12 2.6 2.6L16.5 9" fill="none" stroke="#081222" stroke-width="2.3" stroke-linecap="round"/></symbol>
+  <symbol id="i-double" viewBox="0 0 24 24"><path d="m10 2-5 11h4l-2 9 9-13h-4l3-7z" fill="currentColor"/><path d="M18 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-jetpack" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="13" rx="2.5" fill="currentColor"/><rect x="14" y="4" width="6" height="13" rx="2.5" fill="currentColor"/><path d="m5 18 2 4 2-4zm10 0 2 4 2-4z" fill="currentColor"/><path d="M10 8h4" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<div id="app">
+  <canvas id="scene" data-i18n-aria="canvasLabel" aria-label="Corrida 3D em três faixas entre o Rio de Janeiro e Nova York"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ============ HUD ============ -->
+  <div id="fx-flash" class="fx-flash" aria-hidden="true"></div>
+  <div id="speed-lines" class="speed-lines" aria-hidden="true"></div>
+  <div id="popups" class="popups" aria-live="off"></div>
+
+  <div id="hud" class="hud" hidden>
+    <div class="hud__top">
+      <div class="hud__score">
+        <span class="cap" data-i18n="score">Pontos</span>
+        <strong id="hud-score">0</strong>
+      </div>
+      <div class="hud__side">
+        <div class="coin-count"><svg class="coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><span id="hud-coins">0</span></div>
+        <button id="btn-pause" class="icon-btn" type="button" data-i18n-aria="pause" aria-label="Pausar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="route-strip">
+      <span class="route-strip__code" id="route-code">RIO</span>
+      <div class="route-strip__line"><i id="route-progress"></i></div>
+      <span id="hud-city" class="city">Rio de Janeiro</span>
+    </div>
+    <div id="powers" class="powers" aria-live="off"></div>
+    <div id="combo" class="combo" hidden><span data-i18n="combo">combo</span><strong id="combo-x">×2</strong><div class="combo__bar"><i id="combo-fill"></i></div></div>
+    <div class="hud__foot">
+      <span id="hud-dist" class="dist-chip">0 m</span>
+    </div>
+    <div id="hint" class="hint" hidden>
+      <span><b data-i18n="swipeSide">↔</b> <span data-i18n="hintSide">faixa</span></span>
+      <span><b>↑</b> <span data-i18n="hintUp">pular</span></span>
+      <span><b>↓</b> <span data-i18n="hintDown">deslizar</span></span>
+    </div>
+  </div>
+
+  <div id="city-banner" class="city-banner" hidden>
+    <span id="city-banner-title">Rio de Janeiro</span>
+    <small id="city-banner-sub">18:12 · BRASIL</small>
+  </div>
+
+  <!-- ============ START ============ -->
+  <section id="screen-start" class="screen screen--start" data-od-id="screen-start">
+    <div class="start__top">
+      <div class="route-stamp"><svg aria-hidden="true"><use href="#i-route"/></svg><span data-i18n="lineBadge">Linha expressa 09</span></div>
+      <div class="start__tools">
+        <div class="lang" role="group" data-i18n-aria="lang" aria-label="Idioma">
+          <button class="lang__btn" type="button" data-lang="pt" aria-pressed="true">PT</button>
+          <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true" data-i18n-aria="sound" aria-label="Som">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <header class="start__head">
+      <p class="kicker" data-i18n="kicker">Rio de Janeiro → Nova York → Rio</p>
+      <h1 class="title"><span class="title__a">ROTA</span><span class="title__b">NOVE<sup>09</sup></span></h1>
+      <p class="tagline" data-i18n="tagline">Correio expresso entre o sol de Ipanema e a noite de Manhattan.</p>
+    </header>
+
+    <div class="start__window" aria-hidden="true">
+      <span class="route-tag"><i></i><span data-i18n="heroTag">3 faixas · velocidade total</span></span>
+    </div>
+
+    <footer class="dispatch" data-od-id="route-dispatch">
+      <div class="dispatch__top">
+        <div class="stats">
+          <div class="stat"><span class="cap" data-i18n="best">Recorde</span><strong id="start-best">0</strong></div>
+          <div class="stat"><span class="cap" data-i18n="coins">Moedas</span><strong id="start-coins">0</strong></div>
+        </div>
+        <span class="dispatch__label cap" data-i18n="routeMissions">Missões</span>
+      </div>
+      <ul id="mission-list" class="missions" data-i18n-aria="routeMissions" aria-label="Missões"></ul>
+      <div class="start__actions">
+        <button id="btn-play" class="btn btn--primary btn--play" type="button">
+          <svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="play">Correr</span>
+        </button>
+        <button id="btn-shop" class="btn btn--ghost" type="button">
+          <svg aria-hidden="true"><use href="#i-shop"/></svg><span data-i18n="shop">Mensageiros</span>
+        </button>
+      </div>
+    </footer>
+    <p id="boot-error" class="boot-error" data-i18n="bootError" hidden>Não foi possível carregar o motor 3D. Verifique a conexão e recarregue.</p>
+  </section>
+
+  <!-- ============ PAUSE ============ -->
+  <div id="screen-pause" class="overlay" hidden>
+    <div class="panel" data-od-id="screen-pause-panel">
+      <p class="panel__kicker" data-i18n="lineBadge">Linha expressa 09</p>
+      <h2 class="panel__title" data-i18n="paused">Pausa</h2>
+      <div class="panel__stats panel__stats--two">
+        <div class="stat"><span class="cap" data-i18n="score">Pontos</span><strong id="pause-score">0</strong></div>
+        <div class="stat"><span class="cap" data-i18n="distance">Distância</span><strong id="pause-dist">0 m</strong></div>
+      </div>
+      <ul id="pause-missions" class="missions missions--compact" data-i18n-aria="routeMissions" aria-label="Missões"></ul>
+      <div class="pause__foot-row">
+        <div class="lang" role="group" data-i18n-aria="lang" aria-label="Idioma">
+          <button class="lang__btn" type="button" data-lang="pt" aria-pressed="true">PT</button>
+          <button class="lang__btn" type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <div class="wallet-chip"><svg class="coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><span class="wallet-chip__val" id="pause-wallet">0</span><small data-i18n="wallet">Guardadas</small></div>
+      </div>
+      <button id="btn-resume" class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="resume">Continuar</span></button>
+      <button id="btn-restart" class="btn btn--ghost" type="button" data-i18n="restart">Reiniciar</button>
+      <button id="btn-quit" class="btn btn--ghost" type="button" data-i18n="menu">Menu</button>
+    </div>
+  </div>
+
+  <!-- ============ GAME OVER ============ -->
+  <div id="screen-over" class="overlay" hidden>
+    <div class="panel panel--over" data-od-id="screen-over-panel">
+      <p class="panel__kicker" data-i18n="overKicker">Fim da rota</p>
+      <span class="cap" data-i18n="score">Pontos</span>
+      <h2 class="panel__title panel__title--big" id="over-score">0</h2>
+      <p class="panel__badge" id="over-badge" hidden data-i18n="newBest">Novo recorde!</p>
+      <div class="panel__stats">
+        <div class="stat"><span class="cap" data-i18n="best">Recorde</span><strong id="over-best">0</strong></div>
+        <div class="stat"><span class="cap" data-i18n="runCoins">Moedas</span><strong id="over-coins">0</strong></div>
+        <div class="stat"><span class="cap" data-i18n="distance">Distância</span><strong id="over-dist">0 m</strong></div>
+      </div>
+      <div class="wallet-row"><span class="cap" data-i18n="wallet">Guardadas</span><span class="wallet-chip"><svg class="coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><strong id="over-wallet">0</strong></span></div>
+      <button id="btn-retry" class="btn btn--primary" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg><span data-i18n="retry">Correr de novo</span></button>
+      <button id="btn-menu" class="btn btn--ghost" type="button" data-i18n="menu">Menu</button>
+    </div>
+  </div>
+
+  <!-- ============ SHOP ============ -->
+  <div id="screen-shop" class="overlay overlay--sheet" hidden>
+    <div class="panel panel--tall" data-od-id="screen-shop-panel">
+      <header class="panel__head">
+        <div>
+          <p class="panel__kicker" data-i18n="lineBadge">Linha expressa 09</p>
+          <h2 class="panel__title" data-i18n="shopTitle">Mensageiros</h2>
+        </div>
+        <div class="panel__head-right">
+          <div class="wallet-chip wallet-chip--gold"><svg class="coin-icon" aria-hidden="true"><use href="#i-coin"/></svg><strong id="shop-coins">0</strong></div>
+          <button id="btn-shop-close" class="icon-btn" type="button" data-i18n-aria="close" aria-label="Fechar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+      <ul id="char-list" class="charlist"></ul>
+      <p class="shop__foot" data-i18n="shopHint">Toque num mensageiro para ver em 3D</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+<script>
+  setTimeout(function () {
+    if (!window.__ROTA_READY) {
+      var e = document.getElementById('boot-error');
+      if (e) e.hidden = false;
+    }
+  }, 9000);
+</script>
+</body>
+</html>
