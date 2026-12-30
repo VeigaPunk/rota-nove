@@ -1,0 +1,25 @@
+# Publishes Rota Nove 1.0.0: the APK already signed by the owner's key, from the downloads branch.
+# No signing key is stored here; the APK must match the SHA-256 below or nothing is published.
+name: Release v1.0.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish the signed APK
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0 >/dev/null 2>&1; then echo "v1.0.0 is already published"; exit 0; fi
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$GH_REPO/contents/rota-nove.apk?ref=downloads" > rota-nove.apk
+          echo "7331015ff08ef358d442f5611174a794ad6be669753471f090b2e42435e8b5da  rota-nove.apk" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          gh api -H 'Accept: application/vnd.github.raw' "repos/$GH_REPO/contents/.github/release-notes-v1.0.0.md?ref=$GITHUB_SHA" > notes.md
+          gh release create v1.0.0 rota-nove.apk SHA256SUMS.txt --target 4a0d5eb084fb0bf0eb2ac81a9700088eb66aa477 --title 'Rota Nove 1.0.0' --notes-file notes.md --latest
